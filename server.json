@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.call402/call402",
+  "title": "Call402 pay-per-call data tools",
+  "description": "Pay-per-call business and web data for AI agents: 28 tools, from $0.005, USDC via x402.",
+  "version": "1.0.1",
+  "websiteUrl": "https://call402.dev",
+  "repository": {
+    "url": "https://github.com/steadyscrape/call402-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.call402.dev/mcp"
+    }
+  ]
+}
