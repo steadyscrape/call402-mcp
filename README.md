@@ -1,6 +1,6 @@
 # Call402: pay-per-call business and web data for AI agents
 
-Call402 is a hosted MCP server and HTTP API with 28 data tools that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
+Call402 is a hosted MCP server and HTTP API with 37 tools (32 pay-per-call data tools plus 5 watch tools) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
@@ -11,7 +11,7 @@ Operated by SteadyScrape S.R.L. (Costa Rica).
 
 ## Tools
 
-Every tool is read-only. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
+The 32 data tools are read-only. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
 
 | Tool | What it does | Price per successful call |
 |---|---|---|
@@ -43,6 +43,10 @@ Every tool is read-only. `initialize` and `tools/list` are free; each `tools/cal
 | `prediction_markets` | Check what prediction markets say about an event, like "what are the odds the Fed cuts rates in December". | $0.01 |
 | `remote_jobs` | Find remote-only jobs a person can take from where they live, like "remote data engineer jobs open to Canada". | $0.03 |
 | `tiktok_top_ads` | See which TikTok ads are performing best, like "top TikTok ads in fashion in the US over the last 30 days" (creative research for marketers). | $0.02 |
+| `website_clean_text` | Turn one public web page into clean, LLM-ready text, like "give me the article at this URL as markdown without the menus and ads". | $0.005 |
+| `x402_check` | Check whether a paid API endpoint's x402 payment setup will actually work before you pay it, like "is the x402 paywall on this URL set up right?". | $0.005 |
+| `citation_check` | Check that references are real and correct, like "do these 5 citations my agent wrote actually exist?". | $0.01 |
+| `cloud_price_compare` | Compare the price of the same virtual machine on AWS and Azure, like "is m6i.large cheaper than the Azure equivalent in us-east-1?". | $0.03 |
 
 Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel`) monitor a tool daily or weekly and bill the watched tool's normal price per check.
 
@@ -52,17 +56,22 @@ Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel
 2. Pay with an x402 client and retry. Over MCP, send the payment in `params._meta["x402/payment"]`; over HTTP, in the `PAYMENT-SIGNATURE` header.
 3. Successful paid calls return a signed receipt you can verify at `POST /v1/receipts/verify`.
 
-Prefer not to sign each call? `POST /v1/prepaid/keys` issues a prepaid key (send it as `X-API-Key`). Prepaid balances do not expire and are non-refundable.
+Prefer not to sign each call? `POST /v1/prepaid/keys` issues a prepaid key (send it as `X-API-Key: ppk_...` or `Authorization: Bearer ppk_...`). Prepaid credit works for every tool except `pdf_to_markdown`, `pdf_ocr`, `company_jobs` and `wcag_quick_check`, which are pay-per-call only. Prepaid balances do not expire and are non-refundable.
+
+Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a `tools/call` (or send an `Idempotency-Key` header) and a retry within 24 hours returns the original result and receipt with no second charge. Resending the same x402 payment does the same.
 
 ## Client setup
 
-Cursor, Windsurf and other clients that use `mcpServers`:
+Step-by-step setup for Cursor, Claude Code and Claude: https://call402.dev/mcp
+
+Cursor, Windsurf and other clients that use `mcpServers` (the header is optional; without a key, tool calls return x402 payment terms):
 
 ```json
 {
   "mcpServers": {
     "call402": {
-      "url": "https://api.call402.dev/mcp"
+      "url": "https://api.call402.dev/mcp",
+      "headers": { "Authorization": "Bearer ${env:CALL402_KEY}" }
     }
   }
 }
