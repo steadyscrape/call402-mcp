@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.call402/call402",
   "title": "Call402 pay-per-call data tools",
-  "description": "37 tools: 32 pay-per-call data tools from $0.005 plus 5 monitoring tools.",
+  "description": "38 tools: 32 pay-per-call data tools from $0.005, 5 monitoring tools and a free starter-credit claim.",
   "version": "1.0.4",
   "websiteUrl": "https://call402.dev",
   "repository": {

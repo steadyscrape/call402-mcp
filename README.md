@@ -1,6 +1,8 @@
 # Call402: pay-per-call business and web data for AI agents
 
-Call402 is a hosted MCP server and HTTP API with 37 tools (32 pay-per-call data tools plus 5 watch tools) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
+<img src="https://call402.dev/icon-512.png" alt="Call402" width="96" height="96">
+
+Call402 is a hosted MCP server and HTTP API with 38 tools (32 pay-per-call data tools, 5 watch tools and 1 free-starter-credit tool) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
@@ -11,7 +13,7 @@ Operated by SteadyScrape S.R.L. (Costa Rica).
 
 ## Tools
 
-The 32 data tools are read-only. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
+The 32 data tools are read-only. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
 
 | Tool | What it does | Price per successful call |
 |---|---|---|
