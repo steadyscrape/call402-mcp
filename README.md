@@ -83,7 +83,7 @@ Python wrappers: `pip install langchain-call402` or `pip install crewai-call402`
 
 ## Listings
 
-Official MCP Registry: `dev.call402/call402`. Also on Glama, mcp.so and other directories.
+Official MCP Registry: `dev.call402/call402`. Also listed on Glama, mcp.so and other directories.
 
 ## License
 
