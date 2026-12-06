@@ -62,6 +62,30 @@ Prefer not to sign each call? `POST /v1/prepaid/keys` issues a prepaid key (send
 
 Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a `tools/call` (or send an `Idempotency-Key` header) and a retry within 24 hours returns the original result and receipt with no second charge. Resending the same x402 payment does the same.
 
+## Limits, spend cap and retries (prepaid keys)
+
+- **Automatic retry dedupe.** Use this when your agent may retry after a timeout without sending an idempotency key. If the same prepaid key sends the same tool with the same input within 60 seconds, you get the first call's result and receipt back (`idempotent_replay: true`, header `Idempotent-Replayed: true`; on MCP `_meta["gateway/idempotent_replay"]`) and no second debit. An identical call that is still running gets `409 duplicate_in_progress`, not charged. Not for deliberate repeats: send header `Call402-No-Dedupe: 1` (MCP: `"_meta": {"call402/no_dedupe": true}`) to run and pay for the call again.
+- **Daily spend cap (kill switch).** Use this when an agent runs unattended or in loops. `POST https://api.call402.dev/v1/prepaid/daily-cap` with your key and `{"daily_cap_usd": 5}` sets the most the key can spend per UTC day (holds plus debits). `0` blocks all spending, `null` clears it, and the default is no cap. Over the cap a call returns `429 daily_spend_cap_reached` and is not charged. It resets at 00:00 UTC. Read it with `GET` on the same URL or in `POST /v1/calls/mine`. Example output: `{"ok":true,"daily_cap_usd":"5.000000","spent_today_usd":"0.120000","remaining_today_usd":"4.880000","cap_resets_at":"2026-12-07T00:00:00.000Z"}`. Free.
+- **Rate limits.** Each prepaid key gets 60 paid requests per minute, over REST and MCP. Without a key, the limit is 30 per minute per IP on the REST paid routes and MCP `tools/call`. Over the limit you get HTTP 429 with `Retry-After: 60`, and nothing is charged. The limits are approximate because they're counted at each Cloudflare location.
+
+## Load fewer tools (tool groups)
+
+The full `tools/list` has 38 tools, about 105 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
+
+| Group | Tools |
+|---|---|
+| `company` | company_profile, uk_company, hiring_summary, form_d_filings, patent_search |
+| `jobs` | company_jobs, job_search, remote_jobs |
+| `seo` | seo_audit, keyword_suggestions, agent_readiness, geo_page_changes, domain_expiry |
+| `web` | website_clean_text, website_screenshot, wcag_quick_check, product_price, x402_check |
+| `documents` | pdf_to_markdown, pdf_ocr, bulk_file_download |
+| `research` | citation_check, cloud_price_compare |
+| `market` | prediction_markets, building_permits, public_tenders, tiktok_top_ads, apify_store_tracker |
+| `rentals` | str_profit_calculator, guest_message_script, welcome_book, content_calendar |
+| `watch` | watch_create, watch_check, watch_get, watch_list, watch_cancel |
+
+On the key-header URL, the free `claim_starter_credit` tool is always listed.
+
 ## Client setup
 
 Step-by-step setup for Cursor, Claude Code and Claude: https://call402.dev/mcp
