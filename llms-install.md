@@ -1,15 +1,20 @@
-# Installing Call402 (remote MCP server)
+# Installing Call402 in Cline
 
-Call402 is hosted. Nothing to clone, build or run locally.
+Call402 is a hosted (remote) MCP server — nothing to clone or run locally.
 
-1. Add this server to your MCP client as a Streamable HTTP server:
-   - Name: `call402`
-   - URL: `https://api.call402.dev/mcp`
-   - Headers: none needed to list tools. Listing tools (`tools/list`) is free.
-2. Each `tools/call` is paid per call. Two ways to pay:
-   - x402: the first call without payment returns the exact price and payment terms (USDC on Base or Solana). Use an x402-capable MCP client or wallet; send the payment in `params._meta["x402/payment"]`.
-   - Prepaid key: `POST https://api.call402.dev/v1/prepaid/keys` returns a key. Send it as the `X-API-Key` header on the MCP connection. Prepaid balances do not expire and are non-refundable.
-3. Calls that return nothing, fail or time out are never charged.
+1. Optionally get a free prepaid API key: claim $5 of starter credit, no card, at https://call402.dev/pricing
+2. Add this to your MCP settings (cline_mcp_settings.json):
 
-Tool list, prices and examples: https://call402.dev/tools and the README in this repository.
-Terms: https://call402.dev/terms
+{
+  "mcpServers": {
+    "call402": {
+      "url": "https://api.call402.dev/mcp",
+      "headers": { "Authorization": "Bearer YOUR_CALL402_KEY" },
+      "disabled": false
+    }
+  }
+}
+
+The key is optional: without one, tool calls return x402 payment terms (pay per call in USDC on Base or Solana). OAuth is also available — point the client at https://api.call402.dev/mcp/connect instead.
+
+3. Restart the client. 38 tools appear (company_profile, hiring_summary, seo_audit, website_clean_text, backlink tools, maps data, and more). Calls are pay-per-call from the prepaid balance; debits land only on successful calls, and every paid call returns a signed receipt.
