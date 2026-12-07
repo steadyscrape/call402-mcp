@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "call402": {
+      "url": "https://api.call402.dev/mcp"
+    },
+    "call402-oauth": {
+      "url": "https://api.call402.dev/mcp/connect"
+    }
+  }
+}

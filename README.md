@@ -105,10 +105,14 @@ Cursor, Windsurf and other clients that use `mcpServers` (the header is optional
 
 Python wrappers: `pip install langchain-call402` or `pip install crewai-call402` ([source](https://github.com/steadyscrape/call402-wrappers)).
 
+## Cursor plugin
+
+This repo is a Cursor plugin: `.cursor-plugin/plugin.json` and the root `mcp.json` register two entries for the hosted server. `call402` (`https://api.call402.dev/mcp`) works with x402 payment terms or a prepaid key; `call402-oauth` (`https://api.call402.dev/mcp/connect`) signs in with OAuth. Enable one.
+
 ## Listings
 
 Official MCP Registry: `dev.call402/call402`. Also listed on Glama, mcp.so and other directories.
 
 ## License
 
-The files in this repository are MIT licensed. The hosted service is governed by the [terms](https://call402.dev/terms).
+The code in this repository (the MCP client config, Cursor plugin package and examples) is MIT licensed; see [LICENSE](LICENSE). The hosted Call402 service at api.call402.dev is proprietary and billed per call; it is governed by the [terms](https://call402.dev/terms).

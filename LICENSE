@@ -1,5 +1,7 @@
 MIT License
 
+This license covers the code in this repository only (client config, plugin package, examples). The hosted Call402 service is proprietary and billed per call; see https://call402.dev/terms.
+
 Copyright (c) 2026 SteadyScrape
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
