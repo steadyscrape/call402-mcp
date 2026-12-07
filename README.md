@@ -2,6 +2,8 @@
 
 <img src="https://call402.dev/icon-512.png" alt="Call402" width="96" height="96">
 
+[![Call402 pay-per-call data tools — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/dev-call402-call402?utm_source=badge)
+
 Call402 is a hosted MCP server and HTTP API with 38 tools (32 pay-per-call data tools, 5 watch tools and 1 free-starter-credit tool) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
