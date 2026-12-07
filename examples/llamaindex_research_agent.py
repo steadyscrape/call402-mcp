@@ -14,6 +14,7 @@ Run:     python llamaindex_research_agent.py stripe.com            # one pass, ~
          python llamaindex_research_agent.py stripe.com --budget 0.20
 With neither variable set it is a dry run: it shows each tool's 402 price quote and charges nothing.
 """
+
 import argparse
 import base64
 import json
@@ -39,7 +40,11 @@ class Call402Error(Exception):
     """Non-2xx answer from Call402 (status, body and whether you were charged are kept)."""
 
     def __init__(self, status: int, body: Any, payment_required: Optional[dict] = None):
-        self.status, self.body, self.payment_required = status, body if isinstance(body, dict) else {"raw": body}, payment_required
+        self.status, self.body, self.payment_required = (
+            status,
+            body if isinstance(body, dict) else {"raw": body},
+            payment_required,
+        )
         self.code, self.charged = self.body.get("code"), self.body.get("charged")
         super().__init__(f"Call402 HTTP {status} {self.code or ''} charged={self.charged}")
 
@@ -90,7 +95,11 @@ def call402(http: httpx.Client, route: str, args: Dict[str, Any], signer: Option
     except Exception:
         body = resp.text
     if resp.status_code >= 300:
-        raise Call402Error(resp.status_code, body, _decode_b64_json(resp.headers.get("payment-required")) or (body if isinstance(body, dict) else None))
+        raise Call402Error(
+            resp.status_code,
+            body,
+            _decode_b64_json(resp.headers.get("payment-required")) or (body if isinstance(body, dict) else None),
+        )
     return body if isinstance(body, dict) else {"result": body}
 
 
@@ -119,7 +128,11 @@ def make_tools(http: httpx.Client, signer) -> Dict[str, FunctionTool]:
 
 def load_prices() -> Dict[str, float]:
     items = httpx.get(PRICES_URL, timeout=30).raise_for_status().json()["items"]
-    return {i["id"].split(":", 1)[1]: float(i["prices"][0]["amount_usd"]) for i in items if i["id"].startswith("call402:") and i["prices"][0]["amount_usd"]}
+    return {
+        i["id"].split(":", 1)[1]: float(i["prices"][0]["amount_usd"])
+        for i in items
+        if i["id"].startswith("call402:") and i["prices"][0]["amount_usd"]
+    }
 
 
 def tool_args(name: str, domain: str) -> dict:
@@ -149,7 +162,8 @@ def main() -> None:
     tools = make_tools(http, signer)
     prices = load_prices()
     live = bool(signer or api_key)
-    print(f"Research target: {a.domain}  budget ${a.budget:.2f}  mode: {'LIVE (paying)' if live else 'DRY RUN (402 quotes only, nothing charged)'}")
+    mode = "LIVE (paying)" if live else "DRY RUN (402 quotes only, nothing charged)"
+    print(f"Research target: {a.domain}  budget ${a.budget:.2f}  mode: {mode}")
 
     spent, notes = 0.0, {}
     for name in PLAN:
@@ -172,8 +186,10 @@ def main() -> None:
         spent += price if charged else 0.0
         signed = out.get("receipt") or {}
         rc = signed.get("receipt", {})
-        print(f"- {name}: ok  charged={charged}  receipt={rc.get('receipt_id')}  amount={rc.get('amount_usdc')}  "
-              f"signature_valid={verify_receipt(signed) if signed else None}")
+        print(
+            f"- {name}: ok  charged={charged}  receipt={rc.get('receipt_id')}  amount={rc.get('amount_usdc')}  "
+            f"signature_valid={verify_receipt(signed) if signed else None}"
+        )
         print(f"  running spend ${spent:.3f} of ${a.budget:.2f} (prices.json: {name} ${price:.3f})")
         notes[name] = out.get("data")
 
