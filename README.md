@@ -107,6 +107,49 @@ Cursor, Windsurf and other clients that use `mcpServers` (the header is optional
 
 Python wrappers: `pip install langchain-call402` or `pip install crewai-call402` ([source](https://github.com/steadyscrape/call402-wrappers)).
 
+### Goose (one-click install)
+
+Goose Desktop installs remote extensions from a `goose://` link. Click to add Call402 (name `call402`, remote Streamable HTTP server `https://api.call402.dev/mcp`):
+
+[Install Call402 in Goose](goose://extension?url=https%3A%2F%2Fapi.call402.dev%2Fmcp&type=streamable_http&id=call402&name=call402&description=Call402%20pay-per-call%20business%20and%20web%20data%20for%20AI%20agents&timeout=300)
+
+```
+goose://extension?url=https%3A%2F%2Fapi.call402.dev%2Fmcp&type=streamable_http&id=call402&name=call402&description=Call402%20pay-per-call%20business%20and%20web%20data%20for%20AI%20agents&timeout=300
+```
+
+The link carries no API key. Goose Desktop opens and adds the call402 extension, enabled for new sessions (start a new chat session to use it). Tools are listed without a key, and each tool call then returns x402 payment terms unless you add your key. To pay from your prepaid key, open the call402 extension in Goose, add a request header `Authorization` with the value `Bearer ppk_YOUR_KEY`, or put it in `~/.config/goose/config.yaml`:
+
+```yaml
+extensions:
+  call402:
+    name: call402
+    type: streamable_http
+    uri: https://api.call402.dev/mcp
+    enabled: true
+    timeout: 300
+    headers:
+      Authorization: "Bearer ppk_YOUR_KEY"
+```
+
+In the Goose CLI, run `goose configure`, choose **Add Extension**, then **Remote Extension (Streamable HTTP)**, and enter `https://api.call402.dev/mcp`.
+
+### Windsurf
+
+In Cascade's MCP menu choose **Open MCP config file** (`mcp_config.json`; on newer builds this is `~/.config/devin/mcp_config.json`, on older Windsurf builds `~/.codeium/windsurf/mcp_config.json`) and add:
+
+```json
+{
+  "mcpServers": {
+    "call402": {
+      "serverUrl": "https://api.call402.dev/mcp",
+      "headers": { "Authorization": "Bearer YOUR_CALL402_API_KEY" }
+    }
+  }
+}
+```
+
+Replace `YOUR_CALL402_API_KEY` with your prepaid key (starts with `ppk_`), then press refresh in the MCP panel. Windsurf also accepts `${env:CALL402_KEY}` in `headers`, so the key can stay in your environment. Windsurf supports OAuth for remote servers: to sign in instead of pasting a key, use `"serverUrl": "https://api.call402.dev/mcp/connect"` with no `headers`.
+
 ## Cursor plugin
 
 This repo is a Cursor plugin: `.cursor-plugin/plugin.json` and the root `mcp.json` register two entries for the hosted server. `call402` (`https://api.call402.dev/mcp`) works with x402 payment terms or a prepaid key; `call402-oauth` (`https://api.call402.dev/mcp/connect`) signs in with OAuth. Enable one.
