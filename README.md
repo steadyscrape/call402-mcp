@@ -61,7 +61,7 @@ Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel
 2. Pay with an x402 client and retry. Over MCP, send the payment in `params._meta["x402/payment"]`; over HTTP, in the `PAYMENT-SIGNATURE` header.
 3. Successful paid calls return a signed receipt you can verify at `POST /v1/receipts/verify`.
 
-Prefer not to sign each call? `POST /v1/prepaid/keys` issues a prepaid key (send it as `X-API-Key: ppk_...` or `Authorization: Bearer ppk_...`). Prepaid credit works for every tool except `pdf_to_markdown`, `pdf_ocr`, `company_jobs` and `wcag_quick_check`, which are pay-per-call only. Prepaid balances do not expire and are non-refundable.
+Prefer not to sign each call? `POST /v1/prepaid/keys` issues a prepaid key (send it as `X-API-Key: ppk_...` or `Authorization: Bearer ppk_...`). Prepaid credit works for every tool except the 4 pay-per-call-only ones (`pdf_to_markdown`, `pdf_ocr`, `company_jobs` and `wcag_quick_check`). Prepaid balances do not expire and are non-refundable.
 
 Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a `tools/call` (or send an `Idempotency-Key` header) and a retry within 24 hours returns the original result and receipt with no second charge. Resending the same x402 payment does the same.
 
@@ -88,6 +88,17 @@ The full `tools/list` has 38 tools, about 105 KB. To list a subset, add `?groups
 | `watch` | watch_create, watch_check, watch_get, watch_list, watch_cancel |
 
 On the key-header URL, the free `claim_starter_credit` tool is always listed.
+
+## Free starter credit: how an agent claims it on its own
+
+`claim_starter_credit` is a free tool in the public catalogue (`GET https://api.call402.dev/v1/tools`, MCP `tools/list`, and always listed when you filter with `?groups=`). Use it when a call returns payment-required and you have no key or no balance. No human, card or button is needed: the claim is a short proof of work. One starter per caller; it is $1 of credit (the $5 starter on [call402.dev/pricing](https://call402.dev/pricing#start) is the human, browser version).
+
+1. **Get a challenge.** Call the tool with no arguments (REST: `GET https://api.call402.dev/v1/prepaid/starter/agent/challenge`). The reply has `challenge`, `difficulty_bits` and one-line Python and Node solvers.
+2. **Solve it.** Find a decimal `nonce` so that `sha256(challenge + ":" + nonce)` starts with `difficulty_bits` zero bits (a few seconds of CPU). Claim from the same network that asked for the challenge; it expires after 15 minutes.
+3. **Claim.** Call the tool again with `{"challenge": "...", "nonce": "..."}` (REST: `POST https://api.call402.dev/v1/prepaid/starter/agent` with the same JSON body). The reply contains `api_key` (shown once, store it now) and the balance. To credit a key you already have, send it as `X-API-Key` on this call.
+4. **Use the key.** Send it as the `X-API-Key` header, or in `params._meta["call402/api_key"]` on each `tools/call`. Check the balance any time with `POST https://api.call402.dev/v1/calls/mine` and the same header.
+
+Rules: spend up to $1 per day until your first paid top-up or pack; charged only on successful calls; not valid for the 4 pay-per-call-only tools. If a claim is refused (`starter_network_limit`, `starter_daily_limit`), pay per call with x402 instead.
 
 ## Client setup
 
