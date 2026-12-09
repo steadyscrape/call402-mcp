@@ -9,6 +9,7 @@ Call402 is a hosted MCP server and HTTP API with 38 tools (32 pay-per-call data 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
 - **Site, pricing and receipts:** https://call402.dev
+- **Try it live (no key, no sign-up):** the Company Profile demo box on the [call402.dev homepage](https://call402.dev/), more demo boxes on [/tools](https://call402.dev/tools), and a real Company Deep Dive run at [call402.dev/demo](https://call402.dev/demo)
 - **Terms:** https://call402.dev/terms · **Privacy:** https://call402.dev/privacy · **Support:** hello@call402.dev
 
 Operated by SteadyScrape S.R.L. (Costa Rica).
