@@ -55,6 +55,8 @@ The 32 data tools are read-only. Every tool carries MCP annotations (`title`, `r
 
 Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel`) monitor a tool daily or weekly and bill the watched tool's normal price per check.
 
+Alerts: `watch_alert_create` sets up a ready-made alert that tells you when something changes (new public tenders, hiring changes, domain expiry, page changes, SEC Form D filings). Each kind has a page with the price per check, a sample fired alert and the exact call: [call402.dev/alerts](https://call402.dev/alerts) ([tenders](https://call402.dev/alerts/tenders), [hiring](https://call402.dev/alerts/hiring), [domain expiry](https://call402.dev/alerts/domain-expiry), [page change](https://call402.dev/alerts/page-change), [Form D](https://call402.dev/alerts/form-d)).
+
 ## How payment works
 
 1. Call a tool without payment. You get an x402 v2 `PaymentRequired` response with the exact terms.
