@@ -4,19 +4,19 @@
 
 [![Call402 pay-per-call data tools — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/dev-call402-call402?utm_source=badge) [![Call402 uptime on x402-list](https://x402-list.com/badge/call402-mx6e9jec-0.svg?data=uptime)](https://x402-list.com/services/call402-mx6e9jec-0?utm_source=badge&utm_medium=referral&utm_campaign=embed)
 
-Call402 is a hosted MCP server and HTTP API with 38 tools (32 pay-per-call data tools, 5 watch tools and 1 free-starter-credit tool) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
+Call402 is a hosted MCP server and HTTP API with 45 tools (38 pay-per-call data tools, 6 watch tools and 1 free-starter-credit tool) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
 - **Site, pricing and receipts:** https://call402.dev
 - **Try it live (no key, no sign-up):** the Company Profile demo box on the [call402.dev homepage](https://call402.dev/), more demo boxes on [/tools](https://call402.dev/tools), and a real Company Deep Dive run at [call402.dev/demo](https://call402.dev/demo)
-- **Terms:** https://call402.dev/terms · **Privacy:** https://call402.dev/privacy · **Support:** hello@call402.dev
+- **Terms:** https://call402.dev/terms · **Privacy:** https://call402.dev/privacy · **Support:** https://call402.dev/support (hello@call402.dev) · **Security:** [security.txt](https://call402.dev/.well-known/security.txt)
 
 Operated by SteadyScrape S.R.L. (Costa Rica).
 
 ## Tools
 
-The 32 data tools are read-only. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
+The 38 data tools are read-only. The watch tools (`watch_create`, `watch_alert_create`, `watch_check`, `watch_cancel`) and `claim_starter_credit` change state, so the server as a whole is mixed read/write, and paid calls debit a prepaid balance or an x402 payment. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
 
 | Tool | What it does | Price per successful call |
 |---|---|---|
@@ -52,6 +52,12 @@ The 32 data tools are read-only. Every tool carries MCP annotations (`title`, `r
 | `x402_check` | Check whether a paid API endpoint's x402 payment setup will actually work before you pay it, like "is the x402 paywall on this URL set up right?". | $0.005 |
 | `citation_check` | Check that references are real and correct, like "do these 5 citations my agent wrote actually exist?". | $0.01 |
 | `cloud_price_compare` | Compare the price of the same virtual machine on AWS and Azure, like "is m6i.large cheaper than the Azure equivalent in us-east-1?". | $0.03 |
+| `us_sec_company` | Verify a US company that files with the SEC, like "is Apple Inc. a real SEC registrant and when did it last file a 10-K". | $0.01 |
+| `eu_company_registry` | Verify a European company from the GLEIF LEI register or an EU VAT number via VIES, like "is IE6388047V a valid EU VAT number". | $0.01 |
+| `ca_company` | Verify a Canadian federally incorporated company, like "is Shopify Inc. an active federal corporation". | $0.01 |
+| `company_deep_dive` | One combined company report (profile, hiring, site text, optional backlinks). Prepaid key only. | $0.035 |
+| `page_read_checked` | Read one public page as clean text and pay only if it is real content (not a captcha, login, paywall or empty shell). | $0.01 |
+| `youtube_transcript` | Get the existing captions of one YouTube video as text plus timestamped segments. No captions, no charge. | $0.01 |
 
 Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel`) monitor a tool daily or weekly and bill the watched tool's normal price per check.
 
@@ -75,19 +81,19 @@ Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a
 
 ## Load fewer tools (tool groups)
 
-The full `tools/list` has 38 tools, about 105 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
+The full `tools/list` has 45 tools, about 105 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
 
 | Group | Tools |
 |---|---|
-| `company` | company_profile, uk_company, hiring_summary, form_d_filings, patent_search |
+| `company` | company_profile, uk_company, us_sec_company, eu_company_registry, ca_company, company_deep_dive, hiring_summary, form_d_filings, patent_search |
 | `jobs` | company_jobs, job_search, remote_jobs |
 | `seo` | seo_audit, keyword_suggestions, agent_readiness, geo_page_changes, domain_expiry |
-| `web` | website_clean_text, website_screenshot, wcag_quick_check, product_price, x402_check |
+| `web` | website_clean_text, page_read_checked, website_screenshot, wcag_quick_check, product_price, x402_check |
 | `documents` | pdf_to_markdown, pdf_ocr, bulk_file_download |
-| `research` | citation_check, cloud_price_compare |
+| `research` | citation_check, cloud_price_compare, youtube_transcript |
 | `market` | prediction_markets, building_permits, public_tenders, tiktok_top_ads, apify_store_tracker |
 | `rentals` | str_profit_calculator, guest_message_script, welcome_book, content_calendar |
-| `watch` | watch_create, watch_check, watch_get, watch_list, watch_cancel |
+| `watch` | watch_create, watch_alert_create, watch_check, watch_get, watch_list, watch_cancel |
 
 On the key-header URL, the free `claim_starter_credit` tool is always listed.
 
@@ -105,6 +111,8 @@ Rules: spend up to $1 per day until your first paid top-up or pack; charged only
 ## Client setup
 
 Step-by-step setup for Cursor, Claude Code and Claude: https://call402.dev/mcp
+
+**Claude (custom connector, OAuth sign-in):** add `https://api.call402.dev/mcp/connect`, then paste your funded Call402 prepaid key (`ppk_...`) on the sign-in page once. Claude holds a 1-hour access token and a 30-day refresh token instead of your key; calls debit the key's prepaid balance. The plain `/mcp` URL needs no sign-in.
 
 Cursor, Windsurf and other clients that use `mcpServers` (the header is optional; without a key, tool calls return x402 payment terms):
 
