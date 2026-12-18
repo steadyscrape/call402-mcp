@@ -99,6 +99,42 @@ Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a
 - **Daily spend cap (kill switch).** Use this when an agent runs unattended or in loops. `POST https://api.call402.dev/v1/prepaid/daily-cap` with your key and `{"daily_cap_usd": 5}` sets the most the key can spend per UTC day (holds plus debits). `0` blocks all spending, `null` clears it, and the default is no cap. Over the cap a call returns `429 daily_spend_cap_reached` and is not charged. It resets at 00:00 UTC. Read it with `GET` on the same URL or in `POST /v1/calls/mine`. Example output: `{"ok":true,"daily_cap_usd":"5.000000","spent_today_usd":"0.120000","remaining_today_usd":"4.880000","cap_resets_at":"2026-12-07T00:00:00.000Z"}`. Free.
 - **Rate limits.** Each prepaid key gets 60 paid requests per minute, over REST and MCP. Without a key, the limit is 30 per minute per IP on the REST paid routes and MCP `tools/call`. Over the limit you get HTTP 429 with `Retry-After: 60`, and nothing is charged. The limits are approximate because they're counted at each Cloudflare location.
 
+## Mandates (scoped child keys)
+
+A prepaid key can mint child keys that spend the parent's own balance within limits. The limits are AP2-style constraints applied to Call402 keys: a tool/pack allowlist, a per-call maximum, a total budget and an expiry. They are not AP2 payment mandates. Mandate management is REST only; there is no MCP tool for it, and the tool catalogue is unchanged.
+
+**Mint a child key.** Send the parent key in `X-API-Key`:
+
+```bash
+curl -X POST https://api.call402.dev/v1/prepaid/mandates \
+  -H "X-API-Key: ppk_YOUR_PARENT_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"allowlist": ["company_profile", "site_health_pack"], "per_call_max_usd": 0.05, "budget_usd": 1, "expires_at": "2027-01-31T00:00:00Z", "label": "research agent"}'
+```
+
+`label` is optional. The reply contains the child key (starts with `ppk_c_`), shown once; only its hash is stored.
+
+**Use a child key** exactly like a prepaid key: `X-API-Key: ppk_c_...` or `Authorization: Bearer ppk_c_...`, over REST or MCP. It spends the parent's balance and holds no balance of its own.
+
+**Enforced before any debit.** A call outside the mandate is refused with a distinct, machine-readable code and is never charged:
+
+| Refusal | HTTP | Error code |
+|---|---|---|
+| Tool or pack not in the allowlist | 403 | `mandate_tool_not_allowed` |
+| Price above the per-call maximum (whole call price for packs) | 403 | `mandate_per_call_cap_exceeded` |
+| Spend that would pass the total budget (including calls in progress) | 403 | `mandate_budget_exceeded` |
+| Past expiry | 403 | `mandate_expired` |
+| Revoked | 401 | `mandate_revoked` |
+| Child tries to mint children or manage the account (top-ups, keys, policies, approvals, balance log) | 403 | `mandate_child_cannot_manage` |
+
+Watches created by a child key stay bound to its mandate: later scheduled checks are still held to the child's allowlist, caps, budget, expiry and revocation.
+
+**List and revoke.** `GET https://api.call402.dev/v1/prepaid/mandates` lists the parent's children with spend, held amount, budget left, and charged and refused calls per child (`GET /v1/prepaid/mandates/{child_id}` shows one). `POST https://api.call402.dev/v1/prepaid/mandates/{child_id}/revoke` (or `DELETE` on the same URL) revokes a child instantly.
+
+**Usage.** `my_usage` on the parent rolls child spend up into its totals and adds a per-child breakdown under `mandates`. A child key calling `my_usage` sees its own mandate.
+
+Plain prepaid keys behave exactly as before: a plain key is an unconstrained mandate.
+
 ## Load fewer tools (tool groups)
 
 The full `tools/list` has 58 tools, about 235 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
