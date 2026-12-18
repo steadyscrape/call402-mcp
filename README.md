@@ -4,7 +4,7 @@
 
 [![Call402 pay-per-call data tools — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/dev-call402-call402?utm_source=badge) [![Call402 uptime on x402-list](https://x402-list.com/badge/call402-mx6e9jec-0.svg?data=uptime)](https://x402-list.com/services/call402-mx6e9jec-0?utm_source=badge&utm_medium=referral&utm_campaign=embed)
 
-Call402 is a hosted MCP server and HTTP API with 45 tools (38 pay-per-call data tools, 6 watch tools and 1 free-starter-credit tool) that agents pay for one call at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
+Call402 is a hosted MCP server and HTTP API with 58 tools: 48 data tools + 10 composite packs, from $0.005 per call. The 48 data tools are 39 priced single data tools (including owner_email, B2B only), 6 watch tools, a free task planner (plan_task), a free usage check (my_usage) and the free starter-credit claim (claim_starter_credit). Agents pay for each call one at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
@@ -16,11 +16,11 @@ Operated by SteadyScrape S.R.L. (Costa Rica).
 
 ## Tools
 
-The 38 data tools are read-only. The watch tools (`watch_create`, `watch_alert_create`, `watch_check`, `watch_cancel`) and `claim_starter_credit` change state, so the server as a whole is mixed read/write, and paid calls debit a prepaid balance or an x402 payment. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
+The 39 priced single data tools and the 10 composite packs are read-only, as are `watch_get`, `watch_list`, `plan_task` and `my_usage`. The watch tools `watch_create`, `watch_alert_create`, `watch_check` and `watch_cancel`, and `claim_starter_credit`, change state, so the server as a whole is mixed read/write, and paid calls debit a prepaid balance or an x402 payment. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
 
 | Tool | What it does | Price per successful call |
 |---|---|---|
-| `company_jobs` | List the open jobs at one specific company, like "what is Acme hiring for right now". | $0.01 |
+| `company_jobs` | List the open jobs at one specific company, like "what is Acme hiring for right now". | $0.02 |
 | `company_profile` | Look up who a company is from its own website, like "what does example.com do, where are they based, what tech do they use". | $0.01 |
 | `hiring_summary` | Answer "is this company hiring, and for what" with numbers. | $0.02 |
 | `uk_company` | Look up a UK company on the Companies House register, like "is company 00445790 still active and when was it incorporated". | $0.01 |
@@ -29,7 +29,7 @@ The 38 data tools are read-only. The watch tools (`watch_create`, `watch_alert_c
 | `domain_expiry` | Check whether a domain is registered and when it expires, like "when does example.com expire and who is the registrar". | $0.01 |
 | `form_d_filings` | Find startup funding rounds reported to the SEC, like "which companies raised money recently" or "has this company filed a Form D". | $0.02 |
 | `job_search` | Search open jobs by title across thousands of company career sites, like "senior data engineer in Canada". | $0.02 |
-| `pdf_to_markdown` | Turn a text-based PDF into clean markdown or plain text, like "read this PDF link". | $0.01 |
+| `pdf_to_markdown` | Turn a text-based PDF into clean markdown or plain text, like "read this PDF link". | $0.02 |
 | `patent_search` | Search patents or read one patent, like "patents about solar panel cleaning robots" or "details for US9876543B2". | $0.01 |
 | `website_screenshot` | Take a screenshot of a public web page, like "show me what example.com looks like on a phone". | $0.01 |
 | `product_price` | Check the current price and stock of one product page, like "how much is this and is it in stock". | $0.01 |
@@ -37,10 +37,10 @@ The 38 data tools are read-only. The watch tools (`watch_create`, `watch_alert_c
 | `geo_page_changes` | Turn AI-answer results into a page-fix list for a business website (generative engine optimization), like "ChatGPT never recommends my business, what should I change on my site". | $0.04 |
 | `building_permits` | Find recently issued building permits in Canada, like "new roof permits in Toronto in the last 30 days" (leads for contractors, market research). | $0.01 |
 | `public_tenders` | Find government contract and tender notices to bid on, like "cleaning services tenders in Canada this month". | $0.01 |
-| `pdf_ocr` | Read a scanned or image-only PDF with OCR, like "get the text out of this scanned contract". | $0.02 |
+| `pdf_ocr` | Read a scanned or image-only PDF with OCR, like "get the text out of this scanned contract". | $0.025 |
 | `bulk_file_download` | Download several public files at once and get one ZIP with proof, like "grab these 5 image and PDF links and give me the hashes". | $0.02 |
 | `apify_store_tracker` | Look up how Actors are doing on the Apify Store, like "how many users does this Actor have and what does it charge". | $0.005 |
-| `wcag_quick_check` | Run a quick accessibility check on one web page, like "does this page have obvious WCAG problems". | $0.01 |
+| `wcag_quick_check` | Run a quick accessibility check on one web page, like "does this page have obvious WCAG problems". | $0.02 |
 | `str_profit_calculator` | Work out vacation-rental profit from your bookings and expenses, like "what was my net profit and occupancy per property this year". | $0.01 |
 | `guest_message_script` | Get a ready-written message for a vacation-rental guest, like "write a check-out reminder" or "guest asks for early check-in". | $0.01 |
 | `content_calendar` | Get a 90-day social media plan for a real-estate agent, like "give me a 90-day content calendar starting Jan 5 for Austin". | $0.02 |
@@ -55,13 +55,33 @@ The 38 data tools are read-only. The watch tools (`watch_create`, `watch_alert_c
 | `us_sec_company` | Verify a US company that files with the SEC, like "is Apple Inc. a real SEC registrant and when did it last file a 10-K". | $0.01 |
 | `eu_company_registry` | Verify a European company from the GLEIF LEI register or an EU VAT number via VIES, like "is IE6388047V a valid EU VAT number". | $0.01 |
 | `ca_company` | Verify a Canadian federally incorporated company, like "is Shopify Inc. an active federal corporation". | $0.01 |
+| `owner_email` | Find and verify the business email of a named owner or person at a company, like "what is the owner's email at this roofing company". B2B lookups only; charged only for a verified find. | $0.10 |
 | `company_deep_dive` | One combined company report (profile, hiring, site text, optional backlinks). Prepaid key only. | $0.035 |
 | `page_read_checked` | Read one public page as clean text and pay only if it is real content (not a captcha, login, paywall or empty shell). | $0.01 |
 | `youtube_transcript` | Get the existing captions of one YouTube video as text plus timestamped segments. No captions, no charge. | $0.01 |
 
+### Composite packs
+
+Each composite pack runs several existing Call402 tools in one call and returns one merged result with each part's status plus a fixed-template summary note (no AI step). Packs are prepaid key only (no x402 pay-per-call). Unless noted, a pack costs the price shown when every requested part is delivered; if some parts fail, come back empty or time out, the rest is still delivered and only the delivered parts are charged.
+
+| Pack | What it does | Price per successful call |
+|---|---|---|
+| `site_health_pack` | One URL in, one site health report out: technical SEO audit, agent readiness, WCAG quick check, a screenshot and the page's clean text. | $0.25 |
+| `company_dossier_pack` | One company in, one dossier out: company profile, Company Deep Dive, open jobs and domain expiry. Optional `owner_email` add-on (+$0.10, charged only for a verified find). | $0.25 |
+| `content_ingestion_pack` | A mixed list of web pages, PDFs (text or scanned) and YouTube videos in, clean text per source out. | $0.05 per delivered source |
+| `entity_verification_pack` | One company name in, official-register matches out: UK Companies House, US SEC EDGAR, EU LEI register and Corporations Canada. | $0.15 |
+| `funding_signals_pack` | Company name or website in: SEC Form D funding rounds, Google Patents results and the company profile. | $0.15 |
+| `hiring_pack` | Open jobs at a company, job search across career sites and remote jobs by title/location, merged and de-duplicated. | $0.25 |
+| `str_host_pack` | Property details in: STR profit calculator, guest message scripts, 90-day content calendar and welcome book sections. | $0.20 |
+| `public_sector_pack` | Region and trade keywords in: Canadian building permits and public tender notices. | $0.10 |
+| `prospect_pack` | One company in, one prospect record out: a growing-businesses check from public job postings, the Company Dossier and the owner's email (charged $0.10 only for a verified find). | $0.30 ($0.40 with a verified owner email) |
+| `fact_check_pack` | Check a claim before repeating it: verify its citations, read the cited page with verification, and get the website as clean text. | $0.10 |
+
 Watches (`watch_create`, `watch_check`, `watch_get`, `watch_list`, `watch_cancel`) monitor a tool daily or weekly and bill the watched tool's normal price per check.
 
 Alerts: `watch_alert_create` sets up a ready-made alert that tells you when something changes (new public tenders, hiring changes, domain expiry, page changes, SEC Form D filings). Each kind has a page with the price per check, a sample fired alert and the exact call: [call402.dev/alerts](https://call402.dev/alerts) ([tenders](https://call402.dev/alerts/tenders), [hiring](https://call402.dev/alerts/hiring), [domain expiry](https://call402.dev/alerts/domain-expiry), [page change](https://call402.dev/alerts/page-change), [Form D](https://call402.dev/alerts/form-d)).
+
+Free tools: `plan_task` takes a goal and returns the recommended Call402 tools in order, sample inputs and the estimated total cost at live list prices (free, no key needed). `my_usage` shows a prepaid key's own spend, balance and recent calls (free, needs your key). `claim_starter_credit` lets an agent claim free starter credit on its own (see below).
 
 ## How payment works
 
@@ -81,7 +101,7 @@ Retries are safe: add `"_meta": {"call402/idempotency_key": "<unique id>"}` to a
 
 ## Load fewer tools (tool groups)
 
-The full `tools/list` has 45 tools, about 105 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
+The full `tools/list` has 58 tools, about 235 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
 
 | Group | Tools |
 |---|---|
@@ -94,8 +114,9 @@ The full `tools/list` has 45 tools, about 105 KB. To list a subset, add `?groups
 | `market` | prediction_markets, building_permits, public_tenders, tiktok_top_ads, apify_store_tracker |
 | `rentals` | str_profit_calculator, guest_message_script, welcome_book, content_calendar |
 | `watch` | watch_create, watch_alert_create, watch_check, watch_get, watch_list, watch_cancel |
+| `other` | owner_email, site_health_pack, company_dossier_pack, content_ingestion_pack, entity_verification_pack, funding_signals_pack, hiring_pack, str_host_pack, public_sector_pack, prospect_pack, fact_check_pack |
 
-On the key-header URL, the free `claim_starter_credit` tool is always listed.
+The free `plan_task` and `my_usage` tools are in no group. When you filter with `?groups=` or `?tools=`, the free `plan_task`, `my_usage` and `claim_starter_credit` tools are listed as well.
 
 ## Free starter credit: how an agent claims it on its own
 
