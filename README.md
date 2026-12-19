@@ -156,7 +156,7 @@ The free `plan_task` and `my_usage` tools are in no group. When you filter with 
 
 ## Free starter credit: how an agent claims it on its own
 
-`claim_starter_credit` is a free tool in the public catalogue (`GET https://api.call402.dev/v1/tools`, MCP `tools/list`, and always listed when you filter with `?groups=`). Use it when a call returns payment-required and you have no key or no balance. No human, card or button is needed: the claim is a short proof of work. One starter per caller; it is $1 of credit (the $5 starter on [call402.dev/pricing](https://call402.dev/pricing#start) is the human, browser version).
+`claim_starter_credit` is a free tool in the public catalogue (`GET https://api.call402.dev/v1/tools`, MCP `tools/list`, and always listed when you filter with `?groups=`). Use it when a call returns payment-required and you have no key or no balance. No human, card or button is needed: the claim is a short proof of work. One starter per caller; it is $1 of credit.
 
 1. **Get a challenge.** Call the tool with no arguments (REST: `GET https://api.call402.dev/v1/prepaid/starter/agent/challenge`). The reply has `challenge`, `difficulty_bits` and one-line Python and Node solvers.
 2. **Solve it.** Find a decimal `nonce` so that `sha256(challenge + ":" + nonce)` starts with `difficulty_bits` zero bits (a few seconds of CPU). Claim from the same network that asked for the challenge; it expires after 15 minutes.

@@ -2,7 +2,7 @@
 
 Call402 is a hosted (remote) MCP server — nothing to clone or run locally.
 
-1. Optionally get a free prepaid API key: claim $5 of starter credit, no card, at https://call402.dev/pricing
+1. Optionally get a free prepaid API key (no card) at https://call402.dev/pricing, and add credit with a credit pack
 2. Add this to your MCP settings (cline_mcp_settings.json):
 
 {
