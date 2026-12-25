@@ -4,7 +4,7 @@
 
 [![Call402 pay-per-call data tools — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/dev-call402-call402?utm_source=badge) [![Call402 uptime on x402-list](https://x402-list.com/badge/call402-mx6e9jec-0.svg?data=uptime)](https://x402-list.com/services/call402-mx6e9jec-0?utm_source=badge&utm_medium=referral&utm_campaign=embed)
 
-Call402 is a hosted MCP server and HTTP API with 58 tools: 48 data tools + 10 composite packs, from $0.005 per call. The 48 data tools are 39 priced single data tools (including owner_email, B2B only), 6 watch tools, a free task planner (plan_task), a free usage check (my_usage) and the free starter-credit claim (claim_starter_credit). Agents pay for each call one at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
+Call402 is a hosted MCP server and HTTP API with 59 tools + 3 plans. The 59 tools are 49 data tools + 10 composite packs, from $0.005 per call. The 49 data tools are 40 priced single data tools (including owner_email, B2B only), 6 watch tools, a free task planner (plan_task), a free usage check (my_usage) and the free starter-credit claim (claim_starter_credit). Agents pay for each call one at a time. No account is needed: pay with USDC over [x402](https://www.x402.org) (Base or Solana), or use an optional prepaid key. Empty, invalid, failed and timed-out calls are never charged.
 
 - **MCP endpoint (Streamable HTTP):** `https://api.call402.dev/mcp`
 - **HTTP API and OpenAPI:** `https://api.call402.dev/openapi.json`
@@ -16,7 +16,7 @@ Operated by SteadyScrape S.R.L. (Costa Rica).
 
 ## Tools
 
-The 39 priced single data tools and the 10 composite packs are read-only, as are `watch_get`, `watch_list`, `plan_task` and `my_usage`. The watch tools `watch_create`, `watch_alert_create`, `watch_check` and `watch_cancel`, and `claim_starter_credit`, change state, so the server as a whole is mixed read/write, and paid calls debit a prepaid balance or an x402 payment. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
+The 40 priced single data tools and the 10 composite packs are read-only, as are `watch_get`, `watch_list`, `plan_task` and `my_usage`. The watch tools `watch_create`, `watch_alert_create`, `watch_check` and `watch_cancel`, and `claim_starter_credit`, change state, so the server as a whole is mixed read/write, and paid calls debit a prepaid balance or an x402 payment. Every tool carries MCP annotations (`title`, `readOnlyHint`, `destructiveHint`, `openWorldHint`); only `watch_cancel` is marked destructive. `initialize` and `tools/list` are free; each `tools/call` is priced as below. Each tool's description says when to use it, when not to, and shows an example input and output.
 
 | Tool | What it does | Price per successful call |
 |---|---|---|
@@ -48,6 +48,7 @@ The 39 priced single data tools and the 10 composite packs are read-only, as are
 | `prediction_markets` | Check what prediction markets say about an event, like "what are the odds the Fed cuts rates in December". | $0.01 |
 | `remote_jobs` | Find remote-only jobs a person can take from where they live, like "remote data engineer jobs open to Canada". | $0.03 |
 | `tiktok_top_ads` | See which TikTok ads are performing best, like "top TikTok ads in fashion in the US over the last 30 days" (creative research for marketers). | $0.02 |
+| `facebook_ads_library` | See the active ads a Facebook Page is running, or the active Meta ads matching a search term, in one country, from Meta's public Ad Library. | $0.02 |
 | `website_clean_text` | Turn one public web page into clean, LLM-ready text, like "give me the article at this URL as markdown without the menus and ads". | $0.005 |
 | `x402_check` | Check whether a paid API endpoint's x402 payment setup will actually work before you pay it, like "is the x402 paywall on this URL set up right?". | $0.005 |
 | `citation_check` | Check that references are real and correct, like "do these 5 citations my agent wrote actually exist?". | $0.01 |
@@ -137,7 +138,7 @@ Plain prepaid keys behave exactly as before: a plain key is an unconstrained man
 
 ## Load fewer tools (tool groups)
 
-The full `tools/list` has 58 tools, about 235 KB. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
+The full `tools/list` has 59 tools, about 235 KB. Subscription plans are listed separately from the tools (catalogue: 59 tools + 3 plans): see https://api.call402.dev/v1/standing/plans. To list a subset, add `?groups=` or `?tools=` to the MCP URL, for example `https://api.call402.dev/mcp?groups=seo,company` or `https://api.call402.dev/mcp?tools=uk_company,company_profile`. This works on the OAuth URL (`/mcp/connect`) too. You can also send `"_meta": {"call402/groups": ["jobs"]}` on `tools/list`. With no filter you get the full list, and `tools/call` works for every tool either way. If no name in the filter matches, you get the full list and a note in `_meta["call402/filter"]`. `GET https://api.call402.dev/v1/tools` lists the groups.
 
 | Group | Tools |
 |---|---|
@@ -147,12 +148,20 @@ The full `tools/list` has 58 tools, about 235 KB. To list a subset, add `?groups
 | `web` | website_clean_text, page_read_checked, website_screenshot, wcag_quick_check, product_price, x402_check |
 | `documents` | pdf_to_markdown, pdf_ocr, bulk_file_download |
 | `research` | citation_check, cloud_price_compare, youtube_transcript |
-| `market` | prediction_markets, building_permits, public_tenders, tiktok_top_ads, apify_store_tracker |
+| `market` | prediction_markets, building_permits, public_tenders, tiktok_top_ads, facebook_ads_library, apify_store_tracker |
 | `rentals` | str_profit_calculator, guest_message_script, welcome_book, content_calendar |
 | `watch` | watch_create, watch_alert_create, watch_check, watch_get, watch_list, watch_cancel |
 | `other` | owner_email, site_health_pack, company_dossier_pack, content_ingestion_pack, entity_verification_pack, funding_signals_pack, hiring_pack, str_host_pack, public_sector_pack, prospect_pack, fact_check_pack |
 
 The free `plan_task` and `my_usage` tools are in no group. When you filter with `?groups=` or `?tools=`, the free `plan_task`, `my_usage` and `claim_starter_credit` tools are listed as well.
+
+## Plans (3)
+
+Subscription plans are listed separately from the tools and are not counted as tools. Catalogue: 59 tools + 3 plans. Plans list: https://api.call402.dev/v1/standing/plans.
+
+- `weekly_hiring_digest`: Weekly Hiring Digest, $12.00/mo
+- `monthly_site_health`: Monthly Site Health Report, $4.00/mo
+- `weekly_reputation_check`: Weekly Reputation Check, $16.00/mo
 
 ## Free starter credit: how an agent claims it on its own
 

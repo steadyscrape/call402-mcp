@@ -16,4 +16,4 @@ MY_BASE_WALLET_KEY=... python langchain_research_agent.py stripe.com   # pays pe
 CALL402_API_KEY=ppk_... python langchain_research_agent.py stripe.com  # prepaid key (company_jobs is wallet-only)
 ```
 
-Without a wallet key or prepaid key it is a dry run. Keys are read from your environment only and never printed. Free $5 starter credit: https://call402.dev/pricing
+Without a wallet key or prepaid key it is a dry run. Keys are read from your environment only and never printed. Free $1 starter credit: https://call402.dev/pricing
